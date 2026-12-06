@@ -1,0 +1,591 @@
+{
+  "info": {
+    "_postman_id": "b4a3c3c9-6d31-4e4f-b6c1-cc1f7db5df1d",
+    "name": "Volynska_QA_PRO_homework",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "13702561",
+    "_collection_link": "https://go.postman.co/collection/13702561-b4a3c3c9-6d31-4e4f-b6c1-cc1f7db5df1d?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "SignUp negative+positive checks",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.collectionVariables.get(\"testIndex\") === undefined) {\r\n    pm.collectionVariables.set(\"testIndex\", 0);\r\n\r\n    const pwd = pm.variables.replaceIn('{{$randomPassword}}');\r\n    pm.collectionVariables.set(\"pwd\", pwd);\r\n\r\n    console.log(\"Password exists:\", Boolean(pwd));\r\n}\r\n\r\nconst email = pm.variables.replaceIn('{{$randomEmail}}');\r\nconst pwd = pm.collectionVariables.get(\"pwd\");\r\n\r\nconst firstName = pm.variables.replaceIn('{{$randomFirstName}}');\r\nconst lastName = pm.variables.replaceIn('{{$randomLastName}}');\r\n\r\nlet index = Number(pm.collectionVariables.get(\"testIndex\") || 0);\r\n\r\nif (index === 11) {\r\n    pm.collectionVariables.set(\"email\", email);\r\n}\r\n\r\nconsole.log(\"Email:\", email);\r\n\r\nconst testData = [{\r\n    caseId: 0,\r\n    testCaseName: \"Empty name\",\r\n    data: {\r\n    name: \"\",\r\n    lastName: lastName\r\n},\r\n    expectedResult: '\"name\" is not allowed to be empty'\r\n},{\r\n    caseId: 1,\r\n    testCaseName:\"Min length of name\",\r\n    data: {\r\n    name: \"O\",\r\n    lastName: lastName\r\n},\r\n    expectedResult: `Name has to be from 2 to 20 characters long`\r\n},{\r\n    caseId: 2,\r\n    testCaseName:\"Max length of name\",\r\n    data: {\r\n    name: \"qqqqqqqqqqqqqqqqqqqqq\",\r\n    lastName: lastName\r\n},\r\n    expectedResult: `Name has to be from 2 to 20 characters long`\r\n},{\r\n    caseId: 3,\r\n    testCaseName:\"Wrong data type\",\r\n    data: {\r\n    name: 123,\r\n    lastName: lastName\r\n},\r\n    expectedResult: `Name is invalid`\r\n},{\r\n    caseId: 4,\r\n    testCaseName:\"Checking space\",\r\n    data: {\r\n    name: \"  \",\r\n    lastName: lastName\r\n},\r\n    expectedResult: '\"name\" is not allowed to be empty'\r\n},{\r\n    caseId: 5,\r\n    testCaseName:\"Absent parameter of name\",\r\n    data: {\r\n    lastName: lastName\r\n},\r\n    expectedResult: `Name is required`\r\n},{\r\n    caseId: 6,\r\n    testCaseName:\"Invalid field name\",\r\n    data: {\r\n    name: \"ЇЇЇ\",\r\n    lastName: lastName\r\n},\r\n    expectedResult: `Name is invalid`\r\n},{\r\n    caseId: 7,\r\n    testCaseName:\"Absent required field last name\",\r\n    data: {\r\n    name: firstName\r\n},\r\n    expectedResult: `Last name is required`\r\n},{\r\n    caseId: 8,\r\n    testCaseName:\"Min length of last name\",\r\n    data: {\r\n    name: firstName,\r\n    lastName: \"V\"\r\n},\r\n    expectedResult: `Last name has to be from 2 to 20 characters long`\r\n},{\r\n    caseId: 9,\r\n    testCaseName:\"Max length of last name\",\r\n    data: {\r\n    name: firstName,\r\n    lastName: \"qqqqqqqqqqqqqqqqqqqqq\"\r\n},\r\n    expectedResult: `Last name has to be from 2 to 20 characters long`\r\n},{\r\n    caseId: 10,\r\n    testCaseName:\"Invalid field last name\",\r\n    data: {\r\n    name: firstName,\r\n    lastName: \"їїї\"\r\n},\r\n    expectedResult: `Last name is invalid`\r\n},{\r\n    caseId: 11,\r\n    testCaseName:\"Positive case\",\r\n    data: {\r\n    name: firstName,\r\n    lastName: lastName\r\n},\r\n    expectedResult: `ok`\r\n}]\r\n\r\nconst currentTest = testData[index];\r\nconst body = currentTest.data;\r\nbody.email = email;\r\nbody.password = pwd;\r\nbody.repeatPassword = pwd;\r\npm.collectionVariables.set(\"requestBody\", JSON.stringify(body));\r\n\r\npm.collectionVariables.set(\"currentTestName\", currentTest.testCaseName);\r\npm.collectionVariables.set(\"expectedResult\", currentTest.expectedResult);\r\n\r\nconsole.log(\"Тест-кейс:\", currentTest.testCaseName);\r\nconsole.log(\"Email:\", email);\r\nconsole.log(\"Дані запиту:\", {\r\n    name: body.name,\r\n    lastName: body.lastName,\r\n    email: body.email,\r\n    passwordExists: Boolean(body.password)\r\n});\r\n\r\n"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const jsonData = pm.response.json();\r\n\r\nconst expected = pm.collectionVariables.get(\"expectedResult\");\r\nconst testName = pm.collectionVariables.get(\"currentTestName\");\r\n\r\npm.test(testName, function () {\r\n    if (expected === \"ok\") {\r\n        pm.response.to.have.status(201);\r\n        pm.expect(jsonData.status).to.eql(\"ok\");\r\n        pm.expect(jsonData.data.userId).to.exist;\r\n    } else {\r\n        pm.response.to.have.status(400);\r\n        pm.expect(jsonData.status).to.eql(\"error\");\r\n        pm.expect(jsonData.message).to.eql(expected);\r\n    }\r\n});\r\n\r\n\r\nlet index = Number(pm.collectionVariables.get(\"testIndex\") || 0);\r\n\r\nif (index < 11) {\r\n    pm.collectionVariables.set(\"testIndex\", index + 1);\r\n    pm.execution.setNextRequest(pm.info.requestName);\r\n} else {\r\n    if (jsonData.status === \"ok\" && pm.response.code === 201) {\r\n\r\n        pm.collectionVariables.set(\r\n            \"createdUserResponse\",\r\n            JSON.stringify(jsonData)\r\n        );\r\n\r\n        pm.collectionVariables.set(\"userId\", jsonData.data.userId);\r\n        \r\n        const signupBody = JSON.parse(\r\n        pm.collectionVariables.get(\"requestBody\")\r\n        );\r\n\r\n        pm.collectionVariables.set(\"signupName\", signupBody.name);\r\n        pm.collectionVariables.set(\"signupLastName\", signupBody.lastName);\r\n        console.log(\"Created user ID:\", jsonData.data.userId);\r\n        console.log(\"Signup name:\", signupBody.name);\r\n        console.log(\"Signup last name:\", signupBody.lastName);\r\n        \r\n        pm.execution.setNextRequest(\"edit user's profile negative+positive checks\");\r\n\r\n    } else {\r\n        pm.execution.setNextRequest(null);\r\n    }\r\n\r\n    pm.collectionVariables.unset(\"testIndex\");\r\n    pm.collectionVariables.unset(\"requestBody\");\r\n}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{requestBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/signup",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "signup"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "edit user's profile negative+positive checks",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();\r\n\r\nconst expected = pm.collectionVariables.get(\"expectedResult\");\r\nconst testName = pm.collectionVariables.get(\"currentTestName\");\r\n\r\npm.test(testName, function () {\r\n    if (expected === \"ok\") {\r\n        pm.response.to.have.status(200);\r\n        pm.expect(res.status).to.eql(\"ok\");\r\n        pm.expect(res.data.userId).to.exist;\r\n        pm.expect(res.data.name).to.eql(\"Alice\");\r\n        pm.expect(res.data.lastName).to.eql(\"Wonderland\");\r\n        pm.expect(res.data.dateBirth).to.exist;\r\n    } else {\r\n        pm.response.to.have.status(400);\r\n        pm.expect(res.status).to.eql(\"error\");\r\n        pm.expect(res.message).to.eql(expected);\r\n    }\r\n});\r\n\r\n\r\nlet index = Number(pm.collectionVariables.get(\"testIndex\") || 0);\r\n\r\nif (index < 1) {\r\n    pm.collectionVariables.set(\"testIndex\", index + 1);\r\n    pm.execution.setNextRequest(pm.info.requestName);\r\n} else {\r\n    if (res.status === \"ok\" && pm.response.code === 200) {\r\n\r\n        pm.collectionVariables.set(\r\n            \"savedUser\",\r\n            JSON.stringify(res.data)\r\n        );\r\n\r\n        pm.collectionVariables.set(\"userId\", res.data.userId);\r\n\r\n        console.log(\"Updated user ID:\", res.data.userId);\r\n\r\n        pm.execution.setNextRequest(\"current user's data\");\r\n\r\n    } else {\r\n        pm.execution.setNextRequest(null);\r\n    }\r\n\r\n    pm.collectionVariables.unset(\"testIndex\");\r\n    pm.collectionVariables.unset(\"requestBody\");\r\n}\r\n"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const signupName = pm.collectionVariables.get(\"signupName\");\r\nconst signupLastName = pm.collectionVariables.get(\"signupLastName\");\r\n\r\nconst yearOfBirth = Number(pm.collectionVariables.get(\"yearOfBirth\"));\r\nconst month = Math.floor(Math.random() * 12) + 1;\r\n\r\nlet maxDay;\r\n\r\nif (month === 2 && yearOfBirth % 4 === 0) {\r\n    maxDay = 29;\r\n} else if (month === 2) {\r\n    maxDay = 28;\r\n} else if (month === 4 || month === 6 || month === 9 || month === 11) {\r\n    maxDay = 30;\r\n} else {\r\n    maxDay = 31;\r\n}\r\n\r\nconst day = Math.floor(Math.random() * maxDay) + 1;\r\n\r\npm.collectionVariables.set(\"monthOfBirth\", String(month).padStart(2, \"0\"));\r\npm.collectionVariables.set(\"dayOfBirth\", String(day).padStart(2, \"0\"));\r\n\r\nconst dateBirth = pm.variables.replaceIn('{{yearOfBirth}}-{{monthOfBirth}}-{{dayOfBirth}}');\r\nconst country = pm.variables.replaceIn('{{$randomCountry}}');\r\n\r\nconst testData = [{\r\n    caseId: 0,\r\n    testCaseName: \"Wrong name type\",\r\n    data: {\r\n  name: 12,\r\n  lastName: signupLastName\r\n},\r\n    expectedResult: `Name is invalid`\r\n},{\r\n    caseId: 1,\r\n    testCaseName:\"Positive case\",\r\n    data: {\r\n  name: \"Alice\",\r\n  lastName: \"Wonderland\"\r\n},\r\n    expectedResult: `ok`\r\n}]\r\n\r\nlet index = Number(pm.collectionVariables.get(\"testIndex\") || 0);\r\nconst currentTest = testData[index];\r\nconst body = currentTest.data;\r\nbody.dateBirth = dateBirth;\r\nbody.country = country;\r\npm.collectionVariables.set(\"requestBody\", JSON.stringify(body));\r\n\r\npm.collectionVariables.set(\"currentTestName\", currentTest.testCaseName);\r\npm.collectionVariables.set(\"expectedResult\", currentTest.expectedResult);\r\n\r\nconsole.log(\"Тест-кейс:\", currentTest.testCaseName);\r\nconsole.log(\"Дані запиту:\", body);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{requestBody}}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/profile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "profile"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "current user's data",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "\r\npm.test(\"User has valid data\", function () {\r\n    const jsonData = pm.response.json();\r\n\r\n    const savedUser = JSON.parse(\r\n        pm.collectionVariables.get(\"savedUser\")\r\n    );\r\n\r\n    pm.response.to.have.status(200);\r\n    pm.expect(jsonData.status).to.eql(\"ok\");\r\n    pm.expect(jsonData.data).to.eql(savedUser);\r\n});\r\npm.execution.setNextRequest(\"change pwd\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users/profile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "profile"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "change pwd",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();\r\n\r\npm.test(\"Password successfully changed\", function () {\r\n    pm.response.to.have.status(200);\r\n    pm.expect(res.status).to.eql(\"ok\");\r\n\r\n    pm.expect(res.data.userId).to.eql(Number(pm.collectionVariables.get(\"userId\")));\r\n});\r\n\r\nif (res.status === \"ok\" && pm.response.code === 200) {\r\n    pm.collectionVariables.set(\"pwd\", pm.collectionVariables.get(\"newPassword\"));\r\n}\r\n\r\npm.execution.setNextRequest(\"logout\");\r\n"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const newPassword = pm.variables.replaceIn('{{$randomPassword}}');\r\n\r\npm.collectionVariables.set(\"newPassword\", newPassword);\r\n\r\nconsole.log(\"New password exists:\", Boolean(newPassword));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"oldPassword\": \"{{pwd}}\",\r\n  \"password\": \"{{newPassword}}\",\r\n  \"repeatPassword\": \"{{newPassword}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/password",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "password"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "logout",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\npm.test(\"Content-Type is present\", function () {\r\n    pm.response.to.have.header(\"Content-Type\");\r\n});\r\n\r\npm.execution.setNextRequest(\"login positive+negative checks\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "logout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "login positive+negative checks",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const email = pm.collectionVariables.get(\"email\");\r\n\r\nconst remember = false;\r\nconst pwd = pm.collectionVariables.get(\"pwd\");\r\n\r\nconst testData = [{\r\n    caseId: 0,\r\n    testCaseName: \"Empty email field\",\r\n    data: {\r\n  \"email\": \"\"\r\n},\r\n    expectedResult: '\"email\" is not allowed to be empty'\r\n},{\r\n    caseId: 1,\r\n    testCaseName:\"Absent email field\",\r\n    data: {},\r\n    expectedResult: \"Email is required\"\r\n},{\r\n    caseId: 2,\r\n    testCaseName:\"Wrong email type\",\r\n    data: {\r\n  \"email\": 123\r\n},\r\n    expectedResult: \"Email is invalid\"\r\n},{\r\n    caseId: 3,\r\n    testCaseName:\"Positive case\",\r\n    data: {\r\n       email: pm.collectionVariables.get(\"email\")\r\n},\r\n    expectedResult: `ok`\r\n}]\r\n\r\nlet index = Number(pm.collectionVariables.get(\"testIndex\") || 0);\r\nconst currentTest = testData[index];\r\nconst body = currentTest.data;\r\nbody.password = pwd;\r\nbody.remember = remember;\r\npm.collectionVariables.set(\"requestBody\", JSON.stringify(body));\r\n\r\npm.collectionVariables.set(\"currentTestName\", currentTest.testCaseName);\r\npm.collectionVariables.set(\"expectedResult\", currentTest.expectedResult);\r\n\r\nconsole.log(\"Тест-кейс:\", currentTest.testCaseName);\r\nconsole.log(\"Email:\", email);\r\nconsole.log(\"Дані запиту:\", {\r\n    name: body.name,\r\n    lastName: body.lastName,\r\n    email: body.email,\r\n    passwordExists: Boolean(body.password)\r\n});\r\n"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const jsonData = pm.response.json();\r\n\r\nconst expected = pm.collectionVariables.get(\"expectedResult\");\r\nconst testName = pm.collectionVariables.get(\"currentTestName\");\r\n\r\npm.test(testName, function () {\r\n    if (expected === \"ok\") {\r\n        pm.response.to.have.status(200);\r\n        pm.expect(jsonData.status).to.eql(\"ok\");\r\n    } else {\r\n        pm.response.to.have.status(400);\r\n        pm.expect(jsonData.status).to.eql(\"error\");\r\n        pm.expect(jsonData.message).to.eql(expected);\r\n    }\r\n});\r\n\r\n\r\nlet index = Number(pm.collectionVariables.get(\"testIndex\") || 0);\r\n\r\nif (index < 3) {\r\n    pm.collectionVariables.set(\"testIndex\", index + 1);\r\n    pm.execution.setNextRequest(pm.info.requestName);\r\n} else {\r\n    if (jsonData.status === \"ok\" && pm.response.code === 200) {\r\n\r\n        pm.collectionVariables.set(\r\n            \"loginResponse\",\r\n            JSON.stringify(jsonData)\r\n        );\r\n\r\n        pm.execution.setNextRequest(\"brands for cars\");\r\n\r\n    } else {\r\n        pm.execution.setNextRequest(null);\r\n    }\r\n\r\n    pm.collectionVariables.unset(\"testIndex\");\r\n    pm.collectionVariables.unset(\"requestBody\");\r\n}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{requestBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/signin",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "signin"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "brands for cars",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.execution.setNextRequest(\"models for cars\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cars/brands",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cars",
+            "brands"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "models for cars",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.execution.setNextRequest(\"create a car\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cars/models",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cars",
+            "models"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "create a car",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var jsonData = pm.response.json();\r\n\r\npm.test(\"Car successfully created\", function () {\r\n    pm.response.to.have.status(201);\r\n    pm.expect(jsonData.status).to.eql(\"ok\");\r\n    pm.expect(jsonData.data.id).to.exist;\r\n    pm.expect(jsonData.data.carCreatedAt).to.exist;\r\n});\r\n\r\nif (jsonData.status === \"ok\" && pm.response.code === 201) {\r\npm.collectionVariables.set('id', jsonData.data.id);\r\npm.collectionVariables.set('carCreatedAt', jsonData.data.carCreatedAt)\r\npm.execution.setNextRequest(\"edit mileage\");\r\n} else {\r\n    pm.execution.setNextRequest(null);\r\n}"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"car_brand\", 3);\r\npm.collectionVariables.set(\"mil_value\", 125);\r\n\r\nconsole.log(\"car_brand:\", pm.collectionVariables.get(\"car_brand\"));\r\nconsole.log(\"mil_value:\", pm.collectionVariables.get(\"mil_value\"));\r\n\r\nconsole.log(\"Request body:\", pm.variables.replaceIn(pm.request.body.raw));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"carBrandId\": {{car_brand}},\r\n  \"carModelId\": 11,\r\n  \"mileage\": {{mil_value}}\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/cars",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cars"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "edit mileage",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var jsonData = pm.response.json();\r\n\r\npm.test(\"Car mileage successfully updated\", function () {\r\n    pm.response.to.have.status(200);\r\n    pm.expect(jsonData.status).to.eql(\"ok\");\r\n    pm.expect(jsonData.data.id).to.eql(\r\n        Number(pm.collectionVariables.get(\"id\"))\r\n    );\r\n    pm.expect(jsonData.data.mileage).to.eql(130);\r\n});\r\n\r\npm.collectionVariables.set('mileage', jsonData.data.mileage);\r\npm.execution.setNextRequest(\"create expenses for a car\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"carBrandId\": {{car_brand}},\r\n  \"carModelId\": 11,\r\n  \"mileage\": 130\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/cars/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cars",
+            "{{id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "create expenses for a car",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "console.log(pm.collectionVariables.get('id'))\r\nlet mileage = Number(pm.collectionVariables.get(\"mileage\"));\r\n\r\nmileage = mileage + 1;\r\n\r\npm.collectionVariables.set(\"mileage\", mileage);\r\nconsole.log(pm.collectionVariables.get(\"mileage\"));\r\n"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var jsonData = pm.response.json();\r\n\r\npm.test(\"Expense successfully created\", function () {\r\n    pm.response.to.have.status(200);\r\n    pm.expect(jsonData.status).to.eql(\"ok\");\r\n    pm.expect(jsonData.data.id).to.exist;\r\n    pm.expect(jsonData.data.carId).to.eql(\r\n        Number(pm.collectionVariables.get(\"id\"))\r\n    );\r\n    pm.expect(jsonData.data.mileage).to.eql(\r\n        Number(pm.collectionVariables.get(\"mileage\"))\r\n    );\r\n});\r\n\r\npm.execution.setNextRequest(\"delete users\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"carId\": {{id}},\r\n  \"reportedAt\": \"{{carCreatedAt}}\",\r\n  \"mileage\": {{mileage}},\r\n  \"liters\": 11,\r\n  \"totalCost\": 11,\r\n  \"forceMileage\": false\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/expenses",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "expenses"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "delete users",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "carCreatedAt",
+      "value": ""
+    },
+    {
+      "key": "mileage",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "savedUser",
+      "value": ""
+    },
+    {
+      "key": "yearOfBirth",
+      "value": ""
+    },
+    {
+      "key": "dayOfBirth",
+      "value": ""
+    },
+    {
+      "key": "monthOfBirth",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "currentTestName",
+      "value": ""
+    },
+    {
+      "key": "expectedResult",
+      "value": ""
+    },
+    {
+      "key": "createdUserResponse",
+      "value": ""
+    },
+    {
+      "key": "requestBody",
+      "value": ""
+    }
+  ]
+}
